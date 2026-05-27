@@ -31,7 +31,7 @@ const ROLE_DEFAULT: Record<string, string> = {
 
 export default function App() {
   const [walletAddress, setWalletAddress] = useState<string | null>(null);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 768);
   const [role, setRole] = useState<string>('analyst');
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [isInstallable, setIsInstallable] = useState(false);
@@ -178,48 +178,83 @@ export default function App() {
     <BrowserRouter>
       <div className="flex h-screen overflow-hidden relative">
         <AnimatedBackground />
-        {/* Sidebar */}
-        <aside className={`${sidebarOpen ? 'w-64' : 'w-16'} bg-sentinel-800/80 backdrop-blur-md border-r border-sentinel-700 flex flex-col transition-all duration-300 shrink-0 z-10 relative`}>
-          <div className="p-4 border-b border-sentinel-700">
+
+        {/* Backdrop for mobile slide-over drawer when sidebar is open */}
+        {sidebarOpen && (
+          <div 
+            onClick={() => setSidebarOpen(false)} 
+            className="fixed inset-0 bg-black/60 backdrop-blur-xs z-25 md:hidden cursor-pointer"
+          />
+        )}
+
+        {/* Sidebar Drawer */}
+        <aside className={`fixed inset-y-0 left-0 z-30 w-64 md:relative md:translate-x-0 ${sidebarOpen ? 'translate-x-0 md:w-64' : '-translate-x-full md:w-16'} bg-sentinel-800/90 backdrop-blur-lg border-r border-sentinel-700 flex flex-col transition-all duration-300 shrink-0`}>
+          <div className="p-4 border-b border-sentinel-700 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-algo-teal flex items-center justify-center text-sm font-bold text-sentinel-950">
+              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-accent to-algo-teal flex items-center justify-center text-sm font-bold text-sentinel-950 shrink-0">
                 AR
               </div>
-              {sidebarOpen && (
-                <div>
-                  <h1 className="text-sm font-bold text-white">AlgoRisk Sentinel</h1>
-                  <p className="text-xs text-sentinel-400">Supply Chain Monitor</p>
+              {(sidebarOpen || window.innerWidth < 768) && (
+                <div className="animate-fade-in">
+                  <h1 className="text-sm font-bold text-white leading-tight">AlgoRisk Sentinel</h1>
+                  <p className="text-[10px] text-sentinel-400">Supply Chain Monitor</p>
                 </div>
               )}
             </div>
+            {/* Close button for mobile drawer */}
+            <button
+              onClick={() => setSidebarOpen(false)}
+              className="text-sentinel-400 hover:text-white md:hidden cursor-pointer p-1 rounded-md hover:bg-sentinel-700"
+              title="Close Menu"
+            >
+              ✕
+            </button>
           </div>
 
-          <nav className="flex-1 p-3 space-y-1">
+          <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
             {navItems.map(({ path, label, icon }) => (
               <NavLink
                 key={path}
                 to={path}
+                onClick={() => {
+                  if (window.innerWidth < 768) setSidebarOpen(false);
+                }}
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${isActive
-                    ? 'bg-accent/10 text-accent border border-accent/20'
+                    ? 'bg-accent/10 text-accent border border-accent/20 font-semibold'
                     : 'text-sentinel-400 hover:text-white hover:bg-sentinel-700'
                   }`
                 }
               >
-                <span>{icon}</span>
-                {sidebarOpen && <span>{label}</span>}
+                <span className="shrink-0">{icon}</span>
+                {(sidebarOpen || window.innerWidth < 768) && <span className="truncate">{label}</span>}
               </NavLink>
             ))}
           </nav>
 
+          {/* Mobile Install App Button inside Sidebar */}
+          {isInstallable && (
+            <div className="p-3 border-t border-sentinel-700 md:hidden">
+              <button
+                onClick={handleInstallApp}
+                className="w-full flex items-center justify-center gap-2 text-xs bg-accent/20 hover:bg-accent/30 text-accent py-2 rounded-lg border border-accent/30 transition duration-300 cursor-pointer font-semibold animate-pulse"
+              >
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5 animate-bounce">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+                </svg>
+                <span>Download App</span>
+              </button>
+            </div>
+          )}
+
           {/* Role selector */}
-          {sidebarOpen && (
+          {(sidebarOpen || window.innerWidth < 768) && (
             <div className="p-3 border-t border-sentinel-700">
-              <label className="text-xs text-sentinel-400 mb-1 block">Role</label>
+              <label className="text-[10px] uppercase tracking-wider text-sentinel-400 mb-1 block">Role</label>
               <select
                 value={role}
                 onChange={(e) => setRole(e.target.value)}
-                className="w-full bg-sentinel-700 text-white text-xs p-2 rounded-lg border border-sentinel-600 focus:outline-none focus:border-accent"
+                className="w-full bg-sentinel-700 text-white text-xs p-2 rounded-lg border border-sentinel-600 focus:outline-none focus:border-accent cursor-pointer"
               >
                 <option value="supplier">Supplier</option>
                 <option value="distributor">Distributor</option>
@@ -240,28 +275,37 @@ export default function App() {
         {/* Main content */}
         <div className="flex-1 flex flex-col overflow-hidden z-10 relative">
           {/* Top bar */}
-          <header className="h-14 bg-sentinel-800/80 backdrop-blur-md border-b border-sentinel-700 flex items-center justify-between px-4 shrink-0">
-            <div className="flex items-center gap-3">
+          <header className="h-14 bg-sentinel-800/80 backdrop-blur-md border-b border-sentinel-700 flex items-center justify-between px-3 sm:px-4 shrink-0 gap-2">
+            <div className="flex items-center gap-2 sm:gap-3 overflow-hidden">
               <button
                 onClick={() => setSidebarOpen(!sidebarOpen)}
-                className="text-sentinel-400 hover:text-white p-1 cursor-pointer"
+                className="text-sentinel-400 hover:text-white p-1.5 cursor-pointer rounded-md hover:bg-sentinel-700 shrink-0"
+                title="Toggle Menu"
               >
                 ☰
               </button>
-              <span className="text-sm text-sentinel-400">
+              
+              {/* Network Status Dot on mobile, Full text on desktop */}
+              <span className="text-xs text-sentinel-400 hidden sm:inline-block shrink-0">
                 Algorand TestNet •{' '}
-                <span className="text-algo-teal">● Connected</span>
+                <span className="text-algo-teal font-semibold">● Connected</span>
               </span>
-              <span className="text-xs bg-sentinel-700 px-2 py-0.5 rounded-md text-sentinel-400 capitalize">
+              <span className="text-sm text-algo-teal sm:hidden font-bold shrink-0 animate-pulse" title="Connected to Algorand TestNet">
+                ●
+              </span>
+
+              {/* Role badge - hidden on narrowest views */}
+              <span className="text-[10px] sm:text-xs bg-sentinel-700 px-2 py-0.5 rounded-md text-sentinel-400 capitalize font-medium shrink-0 hidden xs:inline-block">
                 {role}
               </span>
             </div>
 
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
+              {/* Desktop-only download button */}
               {isInstallable && (
                 <button
                   onClick={handleInstallApp}
-                  className="hidden sm:flex items-center gap-2 text-xs bg-accent/20 hover:bg-accent/30 text-accent px-3 py-1.5 rounded-lg border border-accent/30 transition duration-300 cursor-pointer"
+                  className="hidden sm:flex items-center gap-2 text-xs bg-accent/20 hover:bg-accent/30 text-accent px-3 py-1.5 rounded-lg border border-accent/30 transition duration-300 cursor-pointer font-semibold"
                 >
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="w-3.5 h-3.5 animate-bounce">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
@@ -271,13 +315,13 @@ export default function App() {
               )}
 
               {walletAddress ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs bg-sentinel-700 px-3 py-1.5 rounded-lg text-sentinel-400 font-mono">
-                    {walletAddress.slice(0, 6)}...{walletAddress.slice(-4)}
+                <div className="flex items-center gap-1.5 sm:gap-2">
+                  <span className="text-[10px] sm:text-xs bg-sentinel-700 px-2 sm:px-3 py-1.5 rounded-lg text-sentinel-400 font-mono border border-sentinel-600/30">
+                    {walletAddress.slice(0, 4)}...{walletAddress.slice(-4)}
                   </span>
                   <button
                     onClick={handleDisconnect}
-                    className="text-xs bg-risk-high/20 text-risk-high px-3 py-1.5 rounded-lg hover:bg-risk-high/30 transition cursor-pointer"
+                    className="text-[10px] sm:text-xs bg-risk-high/20 text-risk-high px-2.5 sm:px-3 py-1.5 rounded-lg hover:bg-risk-high/30 transition cursor-pointer font-semibold border border-risk-high/30"
                   >
                     Disconnect
                   </button>
@@ -285,7 +329,7 @@ export default function App() {
               ) : (
                 <button
                   onClick={handleConnect}
-                  className="text-xs bg-gradient-to-r from-accent to-algo-teal text-sentinel-900 font-semibold px-4 py-1.5 rounded-lg hover:opacity-90 transition cursor-pointer"
+                  className="text-xs bg-gradient-to-r from-accent to-algo-teal text-sentinel-900 font-bold px-3.5 sm:px-4 py-1.5 rounded-lg hover:opacity-90 transition cursor-pointer shadow-lg shadow-accent/15"
                 >
                   Connect Wallet
                 </button>
