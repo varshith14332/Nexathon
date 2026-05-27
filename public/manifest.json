@@ -1,0 +1,17 @@
+{
+  "short_name": "AlgoRisk",
+  "name": "AlgoRisk Sentinel",
+  "icons": [
+    {
+      "src": "/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#090d16",
+  "background_color": "#090d16"
+}
