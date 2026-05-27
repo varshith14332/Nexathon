@@ -30,7 +30,7 @@ const ROLE_DEFAULT: Record<string, string> = {
 };
 
 export default function App() {
-  const [walletAddress, setWalletAddress] = useState<string | null>(null);
+  const [walletAddress, setWalletAddress] = useState<string | null>(typeof window !== 'undefined' ? localStorage.getItem('walletAddress') : null);
   const [sidebarOpen, setSidebarOpen] = useState(window.innerWidth >= 768);
   const [role, setRole] = useState<string>('analyst');
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
@@ -149,7 +149,7 @@ export default function App() {
               </div>
             </button>
 
-            {isInstallable && (
+            {isInstallable ? (
               <button
                 onClick={handleInstallApp}
                 className="w-full py-3.5 px-6 rounded-xl bg-sentinel-800/80 hover:bg-sentinel-700/80 border border-sentinel-700 text-sentinel-200 font-semibold flex items-center justify-center gap-3 hover:text-white transition duration-300 active:scale-[0.98] cursor-pointer"
@@ -159,6 +159,10 @@ export default function App() {
                 </svg>
                 <span>Download Desktop App / PWA</span>
               </button>
+            ) : (
+              <div className="text-[11px] text-sentinel-400 max-w-xs mx-auto bg-sentinel-850/40 border border-sentinel-800/60 px-4 py-2.5 rounded-xl text-left leading-relaxed">
+                <span className="font-semibold text-accent">Note:</span> If you are in **Incognito/Private browsing**, PWA installation is blocked by the browser. Open in a standard tab to download and install this app!
+              </div>
             )}
           </div>
 
@@ -216,6 +220,7 @@ export default function App() {
               <NavLink
                 key={path}
                 to={path}
+                replace={true}
                 onClick={() => {
                   if (window.innerWidth < 768) setSidebarOpen(false);
                 }}
