@@ -95,7 +95,7 @@ export default function Dashboard({ role }: DashboardProps) {
                 ) : (
                     <AlertsTable
                         alerts={alerts}
-                        onVerify={(alert) => window.open(`https://testnet.algoexplorer.io/tx/${alert.blockchainTx}`, '_blank')}
+                        onVerify={(alert) => window.open(`https://lora.algokit.io/testnet/transaction/${alert.blockchainTx}`, '_blank')}
                     />
                 )}
             </div>

@@ -159,7 +159,7 @@ export default function Alerts({ walletAddress }: AlertsProps) {
                 ) : (
                     <AlertsTable
                         alerts={filtered}
-                        onVerify={(a) => window.open(`https://testnet.algoexplorer.io/tx/${a.blockchainTx}`, '_blank')}
+                        onVerify={(a) => window.open(`https://lora.algokit.io/testnet/transaction/${a.blockchainTx}`, '_blank')}
                         onPayForAccess={(id) => setPaymentModal(id)}
                     />
                 )}

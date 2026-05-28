@@ -64,7 +64,7 @@ export default function AlertsTable({ alerts, onVerify, onPayForAccess }: Alerts
                             <td className="py-3 pr-4">
                                 {alert.blockchainTx ? (
                                     <a
-                                        href={`https://testnet.algoexplorer.io/tx/${alert.blockchainTx}`}
+                                        href={`https://lora.algokit.io/testnet/transaction/${alert.blockchainTx}`}
                                         target="_blank"
                                         rel="noreferrer"
                                         className="text-xs text-algo-teal hover:underline font-mono"

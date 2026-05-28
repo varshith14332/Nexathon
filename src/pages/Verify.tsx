@@ -175,7 +175,7 @@ export default function Verify() {
                     </div>
                     <div className="p-5 border-t border-sentinel-700 bg-sentinel-900/30">
                         <a
-                            href={`https://testnet.algoexplorer.io/tx/${(txResult as { txId?: string }).txId || txHashInput}`}
+                            href={`https://lora.algokit.io/testnet/transaction/${(txResult as { txId?: string }).txId || txHashInput}`}
                             target="_blank"
                             rel="noreferrer"
                             className="w-full block text-center bg-algo-teal/20 text-algo-teal py-2.5 rounded-lg text-sm font-medium hover:bg-algo-teal/30 transition"
@@ -229,7 +229,7 @@ export default function Verify() {
 
                     <div className="p-5 border-t border-sentinel-700 bg-sentinel-900/30 space-y-3">
                         <a
-                            href={`https://testnet.algoexplorer.io/tx/${certificate.blockchainTx}`}
+                            href={`https://lora.algokit.io/testnet/transaction/${certificate.blockchainTx}`}
                             target="_blank"
                             rel="noreferrer"
                             className="w-full block text-center bg-algo-teal/20 text-algo-teal py-2.5 rounded-lg text-sm font-medium hover:bg-algo-teal/30 transition"
