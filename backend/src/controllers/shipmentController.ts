@@ -1,5 +1,9 @@
 import Shipment from "../models/Shipment";
 
+const blockchainService = require("../../services/blockchainService");
+const aiService = require("../../services/aiService");
+
+
 export const createShipment = async (req: any, res: any) => {
     try {
         console.log("Incoming shipment:", req.body);
@@ -9,6 +13,32 @@ export const createShipment = async (req: any, res: any) => {
         }
         const shipment = new Shipment(shipmentData);
         await shipment.save();
+
+        try {
+            // Run AI risk analysis automatically
+            const analysis = await aiService.analyzeShipment(shipment);
+
+            // Create alert if risk score > threshold (30)
+            if (analysis.riskScore > 30) {
+                const alert = await aiService.createAlertFromAnalysis(analysis);
+
+                // Log alert on Algorand blockchain
+                const { txId } = await blockchainService.logAlertOnChain(alert);
+                alert.blockchainTx = txId;
+                await alert.save();
+
+                // Update shipment status based on score
+                if (analysis.riskScore >= 70) {
+                    shipment.status = 'At Risk';
+                } else if (analysis.riskScore >= 40) {
+                    shipment.status = 'Delayed';
+                }
+                await shipment.save();
+            }
+        } catch (innerErr) {
+            console.error("Error running automated risk scoring during creation:", innerErr);
+        }
+
         res.status(201).json(shipment);
     } catch (error) {
         console.error("Create shipment error:", error);
@@ -25,7 +55,6 @@ export const getShipments = async (req: any, res: any) => {
     }
 };
 
-const aiService = require("../../services/aiService");
 
 export const analyzeShipmentController = async (req: any, res: any) => {
     try {

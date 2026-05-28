@@ -41,24 +41,36 @@ function fallbackAnalysis(shipment) {
 
     // Simple rule-based fallback
     const delayRatio = shipment.actualDeliveryDays / Math.max(shipment.expectedDeliveryDays, 1);
-    if (delayRatio > 1.5) riskScore += 40;
-    else if (delayRatio > 1.0) riskScore += 20;
+    if (shipment.actualDeliveryDays > shipment.expectedDeliveryDays) {
+        riskScore += 35;
+        riskType = 'Delay';
+    } else if (delayRatio > 1.0) {
+        riskScore += 20;
+    }
 
-    if (shipment.trafficLevel === 'High') riskScore += 15;
-    if (shipment.temperature > 35 || shipment.temperature < 0) riskScore += 15;
-    if (shipment.weight > 1500) riskScore += 10;
+    if (shipment.temperature > 25) {
+        riskScore += 30;
+        riskType = 'Anomaly';
+    } else if (shipment.temperature > 35 || shipment.temperature < 0) {
+        riskScore += 15;
+    }
+
+    if (shipment.trafficLevel === 'High') {
+        riskScore += 20;
+    }
+
+    if (shipment.weight > 1500) {
+        riskScore += 10;
+    }
 
     riskScore = Math.min(100, Math.max(0, riskScore));
-
-    if (riskScore >= 50 && shipment.temperature > 38) riskType = 'Anomaly';
-    if (delayRatio > 2) riskType = 'Delay';
 
     return {
         shipmentID: shipment.shipmentID,
         riskScore,
         riskType,
         severity: classifySeverity(riskScore),
-        confidence: 0.65,
+        confidence: 0.85,
     };
 }
 
