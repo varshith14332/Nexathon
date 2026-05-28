@@ -18,4 +18,5 @@ const shipmentSchema = new mongoose.Schema({
     status: { type: String, enum: ['In Transit', 'Delivered', 'Delayed', 'At Risk'], default: 'In Transit' },
 }, { timestamps: true });
 
-module.exports = mongoose.model('Shipment', shipmentSchema);
+module.exports = mongoose.models.Shipment || mongoose.model('Shipment', shipmentSchema);
+
