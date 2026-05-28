@@ -14,4 +14,5 @@ const alertSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-export default mongoose.model("Alert", alertSchema);
+const Alert = mongoose.models.Alert || mongoose.model("Alert", alertSchema);
+export default Alert;

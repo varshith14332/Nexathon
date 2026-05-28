@@ -32,4 +32,5 @@ const shipmentSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-export default mongoose.model("Shipment", shipmentSchema);
+const Shipment = mongoose.models.Shipment || mongoose.model("Shipment", shipmentSchema);
+export default Shipment;
