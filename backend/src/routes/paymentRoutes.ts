@@ -60,7 +60,7 @@ async function verifyPaymentOnChain(txId: string, walletAddress: string) {
                         // Not JSON, fallback to raw string
                     }
 
-                    const anomaly = await Alert.findOne({ alertHash: hashToSearch });
+                    const anomaly = await Alert.findOne({ alertHash: hashToSearch } as any);
                     if (!anomaly) {
                         console.log("❌ Transaction note does not match any known Anomaly Hash.");
                         return false;
@@ -130,7 +130,7 @@ router.post("/copy-secret", async (req, res) => {
             walletAddress,
             verified: true,
             $or: [{ accessKey: "" }, { accessKey: { $exists: false } }]
-        });
+        } as any);
 
         if (!paidRecord) {
             return res.status(402).json({
@@ -138,7 +138,7 @@ router.post("/copy-secret", async (req, res) => {
             });
         }
 
-        const anomaly = await Alert.findOne({ alertHash: paidRecord.anomalyHash });
+        const anomaly = await Alert.findOne({ alertHash: paidRecord.anomalyHash } as any);
         if (!anomaly) {
             return res.status(404).json({ message: "Linked anomaly no longer exists" });
         }

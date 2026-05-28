@@ -30,7 +30,7 @@ const aiService = require("../../services/aiService");
 export const analyzeShipmentController = async (req: any, res: any) => {
     try {
         const { shipmentID } = req.params;
-        const shipment = await Shipment.findOne({ shipmentID });
+        const shipment = await Shipment.findOne({ shipmentID } as any);
 
         if (!shipment) {
             return res.status(404).json({ message: "Shipment not found" });
