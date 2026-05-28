@@ -7,6 +7,7 @@ import shipmentRoutes from "../backend/src/routes/shipmentRoutes";
 import alertRoutes from "../backend/src/routes/alertRoutes";
 import analyticsRoutes from "../backend/src/routes/analyticsRoutes";
 import paymentRoutes from "../backend/src/routes/paymentRoutes";
+import verifyRoutes from "../backend/src/routes/verifyRoutes";
 
 dotenv.config();
 
@@ -21,6 +22,7 @@ app.use("/api/shipments", shipmentRoutes);
 app.use("/api/alerts", alertRoutes);
 app.use("/api/analytics", analyticsRoutes);
 app.use("/api", paymentRoutes);
+app.use("/api/verify", verifyRoutes);
 
 app.get("/api", (req: Request, res: Response) => {
     res.send("AlgoRisk Serverless API Running on Vercel");
