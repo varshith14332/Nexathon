@@ -1,12 +1,12 @@
 import express, { Request, Response } from "express";
 import dotenv from "dotenv";
 import cors from "cors";
-import { connectDB } from "../backend/src/config/mongodb";
+import { connectDB } from "../backend/src/config/mongodb.js";
 
-import shipmentRoutes from "../backend/src/routes/shipmentRoutes";
-import alertRoutes from "../backend/src/routes/alertRoutes";
-import analyticsRoutes from "../backend/src/routes/analyticsRoutes";
-import paymentRoutes from "../backend/src/routes/paymentRoutes";
+import shipmentRoutes from "../backend/src/routes/shipmentRoutes.js";
+import alertRoutes from "../backend/src/routes/alertRoutes.js";
+import analyticsRoutes from "../backend/src/routes/analyticsRoutes.js";
+import paymentRoutes from "../backend/src/routes/paymentRoutes.js";
 
 dotenv.config();
 
