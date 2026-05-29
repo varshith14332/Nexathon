@@ -18,7 +18,9 @@ function FitBounds({ shipments }: { shipments: Shipment[] }) {
     const map = useMap();
     useEffect(() => {
         if (shipments.length === 0) return;
-        const allCoords = shipments.flatMap(s => [s.originCoords, s.destinationCoords]);
+        const allCoords = shipments
+            .flatMap(s => [s.originCoords, s.destinationCoords])
+            .filter(c => c && typeof c.lat === 'number' && typeof c.lng === 'number');
         if (allCoords.length > 0) {
             const bounds = allCoords.map(c => [c.lat, c.lng] as [number, number]);
             map.fitBounds(bounds, { padding: [50, 50] });
@@ -49,20 +51,40 @@ export default function ShipmentMap({ shipments, alerts, selectedShipment }: Shi
                 const score = alert?.riskScore || 0;
                 const color = riskColor(score);
 
+                // Get coordinates with fallback or skip if missing
+                const originLat = shipment.originCoords?.lat;
+                const originLng = shipment.originCoords?.lng;
+                const destLat = shipment.destinationCoords?.lat;
+                const destLng = shipment.destinationCoords?.lng;
+
+                if (typeof originLat !== 'number' || typeof originLng !== 'number' ||
+                    typeof destLat !== 'number' || typeof destLng !== 'number') {
+                    return null; // Skip rendering if coordinates are missing
+                }
+
+                // Filter out any invalid coordinates in the route arrays
+                const validRouteCoords = (shipment.routeCoordinates || [])
+                    .filter(c => c && typeof c.lat === 'number' && typeof c.lng === 'number')
+                    .map(c => [c.lat, c.lng] as [number, number]);
+
+                const validActualRouteCoords = (shipment.actualRouteCoordinates || [])
+                    .filter(c => c && typeof c.lat === 'number' && typeof c.lng === 'number')
+                    .map(c => [c.lat, c.lng] as [number, number]);
+
                 return (
                     <Fragment key={shipment.shipmentID}>
                         {/* Planned route */}
-                        {shipment.routeCoordinates && shipment.routeCoordinates.length > 0 && (
+                        {validRouteCoords.length > 0 && (
                             <Polyline
-                                positions={shipment.routeCoordinates.map(c => [c.lat, c.lng])}
+                                positions={validRouteCoords}
                                 pathOptions={{ color: '#00d4ff', weight: 2, dashArray: '8 4', opacity: 0.7 }}
                             />
                         )}
 
                         {/* Actual route (deviation) */}
-                        {shipment.actualRouteCoordinates && shipment.actualRouteCoordinates.length > 0 && (
+                        {validActualRouteCoords.length > 0 && (
                             <Polyline
-                                positions={shipment.actualRouteCoordinates.map(c => [c.lat, c.lng])}
+                                positions={validActualRouteCoords}
                                 pathOptions={{ color: '#ef4444', weight: 3, opacity: 0.9 }}
                             />
                         )}
@@ -70,8 +92,8 @@ export default function ShipmentMap({ shipments, alerts, selectedShipment }: Shi
                         {/* Route line origin → destination */}
                         <Polyline
                             positions={[
-                                [shipment.originCoords.lat, shipment.originCoords.lng],
-                                [shipment.destinationCoords.lat, shipment.destinationCoords.lng],
+                                [originLat, originLng],
+                                [destLat, destLng],
                             ]}
                             pathOptions={{
                                 color,
@@ -82,7 +104,7 @@ export default function ShipmentMap({ shipments, alerts, selectedShipment }: Shi
 
                         {/* Origin marker */}
                         <CircleMarker
-                            center={[shipment.originCoords.lat, shipment.originCoords.lng]}
+                            center={[originLat, originLng]}
                             radius={6}
                             pathOptions={{ color, fillColor: color, fillOpacity: 0.8 }}
                         >
@@ -98,7 +120,7 @@ export default function ShipmentMap({ shipments, alerts, selectedShipment }: Shi
 
                         {/* Destination marker */}
                         <CircleMarker
-                            center={[shipment.destinationCoords.lat, shipment.destinationCoords.lng]}
+                            center={[destLat, destLng]}
                             radius={5}
                             pathOptions={{ color, fillColor: color, fillOpacity: 0.5 }}
                         >

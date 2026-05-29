@@ -16,6 +16,14 @@ const shipmentSchema = new mongoose.Schema(
         trafficLevel: String,
         temperature: Number,
         carrier: String,
+        originCoords: {
+            lat: Number,
+            lng: Number,
+        },
+        destinationCoords: {
+            lat: Number,
+            lng: Number,
+        },
         routeCoordinates: [
             {
                 lat: Number,
