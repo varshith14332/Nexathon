@@ -22,44 +22,6 @@ async function verifyTransaction(txId: string) {
     }
 }
 
-// GET /api/verify/:shipmentID - Public verification by shipment ID
-router.get("/:shipmentID", async (req: Request, res: Response) => {
-    try {
-        const shipmentID = req.params.shipmentID as string;
-
-        // Don't match tx hash pattern - route only handles shipment IDs
-        if (shipmentID.startsWith('tx') || shipmentID.length > 30) {
-            return res.status(404).json({ error: 'Use /api/verify/tx/:txHash for transaction verification' });
-        }
-
-        const alert: any = await Alert.findOne({ shipmentID } as any).sort({ timestamp: -1 });
-
-        if (!alert) {
-            return res.status(404).json({ error: 'No verified alert found for this shipment' });
-        }
-
-        // Verify on blockchain if tx exists
-        let blockchainVerified = false;
-        if (alert.blockchainTx) {
-            const { verified } = await verifyTransaction(alert.blockchainTx);
-            blockchainVerified = verified;
-        }
-
-        res.json({
-            shipmentID: alert.shipmentID,
-            riskType: alert.riskType,
-            riskScore: alert.riskScore,
-            severity: alert.severity,
-            timestamp: alert.timestamp,
-            blockchainTx: alert.blockchainTx,
-            alertHash: alert.alertHash,
-            verified: blockchainVerified,
-        });
-    } catch (err: any) {
-        res.status(500).json({ error: err.message });
-    }
-});
-
 // GET /api/verify/tx/:txHash - Verify by Algorand transaction hash
 router.get("/tx/:txHash", async (req: Request, res: Response) => {
     try {
@@ -94,6 +56,44 @@ router.get("/tx/:txHash", async (req: Request, res: Response) => {
         }
 
         res.json(result);
+    } catch (err: any) {
+        res.status(500).json({ error: err.message });
+    }
+});
+
+// GET /api/verify/:shipmentID - Public verification by shipment ID
+router.get("/:shipmentID", async (req: Request, res: Response) => {
+    try {
+        const shipmentID = req.params.shipmentID as string;
+
+        // Don't match tx hash pattern - route only handles shipment IDs
+        if (shipmentID.startsWith('tx') || shipmentID.length > 30) {
+            return res.status(404).json({ error: 'Use /api/verify/tx/:txHash for transaction verification' });
+        }
+
+        const alert: any = await Alert.findOne({ shipmentID } as any).sort({ timestamp: -1 });
+
+        if (!alert) {
+            return res.status(404).json({ error: 'No verified alert found for this shipment' });
+        }
+
+        // Verify on blockchain if tx exists
+        let blockchainVerified = false;
+        if (alert.blockchainTx) {
+            const { verified } = await verifyTransaction(alert.blockchainTx);
+            blockchainVerified = verified;
+        }
+
+        res.json({
+            shipmentID: alert.shipmentID,
+            riskType: alert.riskType,
+            riskScore: alert.riskScore,
+            severity: alert.severity,
+            timestamp: alert.timestamp,
+            blockchainTx: alert.blockchainTx,
+            alertHash: alert.alertHash,
+            verified: blockchainVerified,
+        });
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }

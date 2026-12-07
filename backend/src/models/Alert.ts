@@ -6,9 +6,15 @@ const alertSchema = new mongoose.Schema(
         riskType: String,
         riskScore: Number,
         severity: String,
+        confidence: Number,
         summary: String,
         blockchainTx: String,
         alertHash: String,
+        isPremium: {
+            type: Boolean,
+            default: false,
+        },
+        details: String,
         timestamp: Date,
     },
     { timestamps: true }

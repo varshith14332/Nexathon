@@ -16,6 +16,11 @@ const shipmentSchema = new mongoose.Schema(
         trafficLevel: String,
         temperature: Number,
         carrier: String,
+        status: {
+            type: String,
+            enum: ["In Transit", "Delivered", "Delayed", "At Risk"],
+            default: "In Transit",
+        },
         originCoords: {
             lat: Number,
             lng: Number,

@@ -1,13 +1,11 @@
 import Shipment from "../models/Shipment";
-
-const blockchainService = require("../../services/blockchainService");
-const aiService = require("../../services/aiService");
-
+import * as blockchainService from "../services/blockchainService";
+import * as aiService from "../services/aiService";
 
 export const createShipment = async (req: any, res: any) => {
     try {
         console.log("Incoming shipment:", req.body);
-        let shipmentData = req.body;
+        const shipmentData = { ...(req.body || {}) };
         if (!shipmentData.shipmentID) {
             shipmentData.shipmentID = "SHP" + Math.floor(Math.random() * 1000000);
         }
@@ -16,7 +14,7 @@ export const createShipment = async (req: any, res: any) => {
 
         try {
             // Run AI risk analysis automatically
-            const analysis = await aiService.analyzeShipment(shipment);
+            const analysis = await aiService.analyzeShipment(shipment.toObject() as any);
 
             // Create alert if risk score > threshold (30)
             if (analysis.riskScore > 30) {
@@ -29,9 +27,9 @@ export const createShipment = async (req: any, res: any) => {
 
                 // Update shipment status based on score
                 if (analysis.riskScore >= 70) {
-                    shipment.status = 'At Risk';
+                    shipment.status = "At Risk";
                 } else if (analysis.riskScore >= 40) {
-                    shipment.status = 'Delayed';
+                    shipment.status = "Delayed";
                 }
                 await shipment.save();
             }
@@ -40,21 +38,35 @@ export const createShipment = async (req: any, res: any) => {
         }
 
         res.status(201).json(shipment);
-    } catch (error) {
+    } catch (error: any) {
         console.error("Create shipment error:", error);
-        res.status(500).json({ message: "Error creating shipment", error });
+        res.status(500).json({ message: "Error creating shipment", error: error?.message || error });
     }
 };
 
 export const getShipments = async (req: any, res: any) => {
     try {
-        const shipments = await Shipment.find();
+        const shipments = await Shipment.find().sort({ createdAt: -1 });
         res.json(shipments);
-    } catch (error) {
-        res.status(500).json({ message: "Error fetching shipments" });
+    } catch (error: any) {
+        console.error("Get shipments error:", error);
+        res.status(500).json({ message: "Error fetching shipments", error: error?.message || error });
     }
 };
 
+export const getShipmentById = async (req: any, res: any) => {
+    try {
+        const { shipmentID } = req.params;
+        const shipment = await Shipment.findOne({ shipmentID } as any);
+        if (!shipment) {
+            return res.status(404).json({ message: "Shipment not found" });
+        }
+        res.json(shipment);
+    } catch (error: any) {
+        console.error("Get shipment error:", error);
+        res.status(500).json({ message: "Error fetching shipment", error: error?.message || error });
+    }
+};
 
 export const analyzeShipmentController = async (req: any, res: any) => {
     try {
@@ -65,12 +77,25 @@ export const analyzeShipmentController = async (req: any, res: any) => {
             return res.status(404).json({ message: "Shipment not found" });
         }
 
-        const analysis = await aiService.analyzeShipment(shipment);
+        const analysis = await aiService.analyzeShipment(shipment.toObject() as any);
         const alert = await aiService.createAlertFromAnalysis(analysis);
 
+        if (analysis.riskScore > 30) {
+            const { txId } = await blockchainService.logAlertOnChain(alert);
+            alert.blockchainTx = txId;
+            await alert.save();
+
+            if (analysis.riskScore >= 70) {
+                shipment.status = "At Risk";
+            } else if (analysis.riskScore >= 40) {
+                shipment.status = "Delayed";
+            }
+            await shipment.save();
+        }
+
         res.json({ analysis, alert });
-    } catch (error) {
+    } catch (error: any) {
         console.error("Analyze shipment error:", error);
-        res.status(500).json({ message: "Analysis failed" });
+        res.status(500).json({ message: "Analysis failed", error: error?.message || error });
     }
 };
